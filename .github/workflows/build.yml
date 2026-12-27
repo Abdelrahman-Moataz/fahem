@@ -32,7 +32,7 @@ jobs:
       - name: Where the book files will be served from
         run: |
           REPO="${GITHUB_REPOSITORY#*/}"
-          echo "BOOKS_BASE=https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO}/" >> "$GITHUB_ENV"
+          echo "BOOKS_BASE=https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO}/books/" >> "$GITHUB_ENV"
       - name: The book files are in the repo
         run: |
           set -euo pipefail
@@ -95,7 +95,7 @@ jobs:
       - name: Where the book files will be served from
         run: |
           REPO="${GITHUB_REPOSITORY#*/}"
-          echo "BOOKS_BASE=https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO}/" >> "$GITHUB_ENV"
+          echo "BOOKS_BASE=https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO}/books/" >> "$GITHUB_ENV"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
