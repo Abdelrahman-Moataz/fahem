@@ -109,7 +109,22 @@ String stripEmphasis(String s) {
   var out = s;
   out = out.replaceAllMapped(RegExp(r'\*{1,3}([^*\n]{1,400})\*{1,3}'), (m) => m.group(1)!);
   out = out.replaceAllMapped(RegExp(r'(?<![\w])_{1,3}([^_\n]{1,400})_{1,3}(?![\w])'), (m) => m.group(1)!);
+  // What is left of the marks is not emphasis: a lone star is a footnote
+  // marker, and the underscores in a scanned book are letter-spacing the
+  // scanner kept ("Massa_CHU_setts"). Neither belongs on a printed page.
+  out = out.replaceAll('*', '');
+  out = out.replaceAll('_', '');
   return out;
+}
+
+/// Lines that are rules, letter-spacing blanks or ASCII diagrams are drawing,
+/// not prose: an underscore-and-pipe sketch of stress marks means nothing once
+/// the type is reflowed into a page.
+bool isDrawing(String paragraph) {
+  final t = paragraph.trim();
+  if (t.length < 8) return false;
+  final all = RegExp(r'[_|/\\.\-=+*~<>]').allMatches(t).length;
+  return all / t.length > 0.6;
 }
 
 /// Drops the front matter Gutenberg keeps at the top (title page, publisher,

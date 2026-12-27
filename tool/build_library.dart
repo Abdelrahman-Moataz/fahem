@@ -33,7 +33,7 @@ Future<void> main(List<String> args) async {
         final nl = rawText.indexOf('\n', start);
         final licence = rawText.substring(0, nl).trim();
         final body = rawText.substring(nl + 1, end);
-        var paras = unwrap(body).map(stripEmphasis).where((p) => p.trim().isNotEmpty).toList();
+        var paras = unwrap(body).map(stripEmphasis).where((p) => p.trim().isNotEmpty && !isDrawing(p)).toList();
         paras = dropFrontMatter(dropContents(paras));
         file.writeAsStringSync('$licence\n\n$marker\n\n${paras.join('\n\n')}\n');
       } else {

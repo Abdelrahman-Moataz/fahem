@@ -200,7 +200,7 @@ In a word, the principle of emphasis...is followed best, not by remembering part
 
 The gun that scatters too much does not bag the birds. The same principle applies to speech. The speaker that fires his force and emphasis at random into a sentence will not get results. Not every word is of special importance--therefore only certain words demand emphasis.
 
-You say Massa_CHU_setts and Minne_AP_olis, you do not emphasize each syllable alike, but hit the accented syllable with force and hurry over the unimportant ones. Now why do you not apply this principle in speaking a sentence? To some extent you do, in ordinary speech; but do you in public discourse? It is there that monotony caused by lack of emphasis is so painfully apparent.
+You say MassaCHUsetts and MinneAPolis, you do not emphasize each syllable alike, but hit the accented syllable with force and hurry over the unimportant ones. Now why do you not apply this principle in speaking a sentence? To some extent you do, in ordinary speech; but do you in public discourse? It is there that monotony caused by lack of emphasis is so painfully apparent.
 
 So far as emphasis is concerned, you may consider the average sentence as just one big word, with the important word as the accented syllable. Note the following:
 
@@ -436,9 +436,9 @@ IF A MAN FAILS AS A MINISTER, why, he becomes a railway conductor. IF THAT DOESN
 
 --WENDELL PHILLIPS.
 
-_KNOWING THE PRICE WE MUST PAY, THE SACRIFICE WE MUST MAKE, THE BURDENS WE MUST CARRY, THE ASSAULTS WE MUST ENDURE--KNOWING FULL WELL THE COST--yet we enlist, and we enlist for the war. FOR WE KNOW THE JUSTICE OF OUR CAUSE, and we know, too, its certain triumph.
+KNOWING THE PRICE WE MUST PAY, THE SACRIFICE WE MUST MAKE, THE BURDENS WE MUST CARRY, THE ASSAULTS WE MUST ENDURE--KNOWING FULL WELL THE COST--yet we enlist, and we enlist for the war. FOR WE KNOW THE JUSTICE OF OUR CAUSE, and we know, too, its certain triumph.
 
-NOT RELUCTANTLY THEN, but eagerly_, not with faint hearts BUT STRONG, do we now advance upon the enemies of the people. FOR THE CALL THAT COMES TO US is the call that came to our fathers. As they responded so shall we.
+NOT RELUCTANTLY THEN, but eagerly, not with faint hearts BUT STRONG, do we now advance upon the enemies of the people. FOR THE CALL THAT COMES TO US is the call that came to our fathers. As they responded so shall we.
 
 "HE HATH SOUNDED FORTH A TRUMPET that shall never call retreat. HE IS SIFTING OUT THE HEARTS OF MEN before His judgment seat. OH, BE SWIFT OUR SOULS TO ANSWER HIM, BE JUBILANT OUR FEET, Our God is marching on."
 
@@ -460,7 +460,7 @@ WE, SIR, are Americans--AND WE STAND FOR HUMAN LIBERTY! The uplifting force of t
 
 --HENRY W. GRADY, The Race Problem.
 
-... I WOULD CALL HIM NAPOLEON, but Napoleon made his way to empire over broken oaths and through a sea of blood. This man never broke his word. "No Retaliation" was his great motto and the rule of his life; AND THE LAST WORDS UTTERED TO HIS SON IN FRANCE WERE THESE: "My boy, you will one day go back to Santo Domingo; forget that France murdered your father." I WOULD CALL HIM CROMWELL, but Cromwell was only a soldier, and the state he founded went down with him into his grave. I WOULD CALL HIM WASHINGTON, but the great Virginian held slaves. THIS MAN RISKED HIS EMPIRE rather than permit the slave-trade in the humblest village of his dominions.
+ ... I WOULD CALL HIM NAPOLEON, but Napoleon made his way to empire over broken oaths and through a sea of blood. This man never broke his word. "No Retaliation" was his great motto and the rule of his life; AND THE LAST WORDS UTTERED TO HIS SON IN FRANCE WERE THESE: "My boy, you will one day go back to Santo Domingo; forget that France murdered your father." I WOULD CALL HIM CROMWELL, but Cromwell was only a soldier, and the state he founded went down with him into his grave. I WOULD CALL HIM WASHINGTON, but the great Virginian held slaves. THIS MAN RISKED HIS EMPIRE rather than permit the slave-trade in the humblest village of his dominions.
 
 YOU THINK ME A FANATIC TO-NIGHT, for you read history, not with your eyes, BUT WITH YOUR PREJUDICES. But fifty years hence, when Truth gets a hearing, the Muse of History will put PHOCION for the Greek, and BRUTUS for the Roman, HAMPDEN for England, LAFAYETTE for France, choose WASHINGTON as the bright, consummate flower of our EARLIER civilization, AND JOHN BROWN the ripe fruit of our NOONDAY, then, dipping her pen in the sunlight, will write in the clear blue, above them all, the name of THE SOLDIER, THE STATESMAN, THE MARTYR, TOUSSAINT L'OUVERTURE.
 
@@ -706,8 +706,6 @@ Any Missouri farmer will tell you that a rain that falls too fast will run off i
 
 Take time, you have just as much of it as our richest multimillionaire. Your audience will wait for you. It is a sign of smallness to hurry. The great redwood trees of California had burst through the soil five hundred years before Socrates drank his cup of hemlock poison, and are only in their prime today. Nature shames us with our petty haste. Silence is one of the most eloquent things in the world. Master it, and use it through pause.
 
-*
-
 In the following selections dashes have been inserted where pauses may be used effectively. Naturally, you may omit some of these and insert others without going wrong--one speaker would interpret a passage in one way, one in another; it is largely a matter of personal preference. A dozen great actors have played Hamlet well, and yet each has played the part differently. Which comes the nearest to perfection is a question of opinion. You will succeed best by daring to follow your own course--if you are individual enough to blaze an original trail.
 
 A moment's halt--a momentary taste of being from the well amid the waste--and lo! the phantom caravan has reached--the nothing it set out from--Oh make haste!
@@ -864,9 +862,9 @@ Thought is deeper than all speech, Feeling deeper than all thought; Souls to sou
 
 It must be made perfectly clear that inflection deals mostly in subtle, delicate shading within single words, and is not by any means accomplished by a general rise or fall in the voice in speaking a sentence. Yet certain sentences may be effectively delivered with just such inflection. Try this sentence in several ways, making no modulation until you come to the last two syllables, as indicated,
 
-And yet I told him dis- __________________________ (high)          |  tinctly. |___________ (low)
+And yet I told him dis-  (high)          |  tinctly. | (low)
 
-tinctly. ____________ And yet I told him dis- |   (high) _________________________| (low)
+tinctly.  And yet I told him dis- |   (high) | (low)
 
 Now try this sentence by inflecting the important words so as to bring out various shades of meaning. The first forms, illustrated above, show change of pitch within a single word; the forms you will work out for yourself should show a number of such inflections throughout the sentence.
 
@@ -1187,8 +1185,6 @@ QUESTIONS AND EXERCISES
 16. Memorize the following extracts from Wendell Phillips' speeches, and deliver them with the of Wendell Phillips' "silent lightning" delivery.
 
 We are for a revolution! We say in behalf of these hunted lyings, whom God created, and who law-abiding Webster and Winthrop have sworn shall not find shelter in Massachusetts,--we say that they may make their little motions, and pass their little laws in Washington, but that Faneuil Hall repeals them in the name of humanity and the old Bay State!
-
-*
 
 My advice to workingmen is this:
 
@@ -1786,7 +1782,7 @@ The consonant sounds occasion serious trouble only for those who do not look wit
 
 Accentuation
 
-Accentuation is the stressing of the proper syllables in words. This it is that is popularly called pronunciation. For instance, we properly say that a word is mispronounced when it is accented _in'-vite_instead of in-vite', though it is really an offense against only one form of pronunciation--accentuation.
+Accentuation is the stressing of the proper syllables in words. This it is that is popularly called pronunciation. For instance, we properly say that a word is mispronounced when it is accented in'-viteinstead of in-vite', though it is really an offense against only one form of pronunciation--accentuation.
 
 It is the work of a lifetime to learn the accents of a large vocabulary and to keep pace with changing usage; but an alert ear, the study of word-origins, and the dictionary habit, will prove to be mighty helpers in a task that can never be finally completed.
 
@@ -2122,7 +2118,7 @@ QUESTIONS AND EXERCISES
 
 1. Which in your judgment is the most suitable of delivery for you? Why?
 
-2. What objections can you offer to, (a) memorizing the entire speech; (b) reading from manuscript; (c) using notes; (d) speaking from memorized outline or notes; (_e_e) any of the "joint methods"?
+2. What objections can you offer to, (a) memorizing the entire speech; (b) reading from manuscript; (c) using notes; (d) speaking from memorized outline or notes; (ee) any of the "joint methods"?
 
 3. What is there to commend in delivering a speech in any of the foregoing methods?
 
@@ -3236,6 +3232,8 @@ The war is actually begun. The next gale that sweeps from the North will bring t
 
 With a zeal approaching the zeal which inspired the Crusaders who followed Peter the Hermit, our silver Democrats went forth from victory unto victory until they are now assembled, not to discuss, not to debate, but to enter up the judgment already rendered by the plain people of this country. In this contest brother has been arrayed against brother, father against son. The warmest ties of love, acquaintance, and association have been disregarded; old leaders have been cast aside when they refused to give expression to the sentiments of those whom they would lead, and new leaders have sprung up to give direction to this cause of truth. Thus has the contest been waged, and we have assembled here under as binding and solemn instructions as were ever imposed upon representatives of the people.
 
+--WILLIAM JENNINGS BRYAN.
+
 Figurative and indirect language has suggestive force, because it does not make statements that can be directly disputed. It arouses no contradictory ideas in the minds of the audience, thereby fulfilling one of the basic requisites of suggestion. By implying a conclusion in indirect or figurative language it is often asserted most forcefully.
 
 Note that in the following Mr. Bryan did not say that Mr. McKinley would be defeated. He implied it in a much more effective manner:
@@ -4018,7 +4016,7 @@ Actors sometimes start applause for their lines by snapping their fingers. Some 
 
 An observant auditor will be interested in noticing the various devices a monologist will use to get the first round of laughter and applause. He works so hard because he knows an audience of units is an audience of indifferent critics, but once get them to laughing together and each single laugher sweeps a number of others with him, until the whole theatre is aroar and the entertainer has scored. These are meretricious schemes, to be sure, and do not savor in the least of inspiration, but crowds have not changed in their nature in a thousand years and the one law holds for the greatest preacher and the pettiest stump-speaker--you must fuse your audience or they will not warm to your message. The devices of the great orator may not be so obvious as those of the vaudeville monologist, but the principle is the same: he tries to strike some universal note that will have all his hearers feeling alike at the same time.
 
-The evangelist knows this when he has the soloist sing some touching song just before the address. Or he will have the entire congregation sing, and that is the psychology of "Now _every_body sing!" for he knows that they who will not join in the song are as yet outside the crowd. Many a time has the popular evangelist stopped in the middle of his talk, when he felt that his hearers were units instead of a molten mass (and a sensitive speaker can feel that condition most depressingly) and suddenly demanded that everyone arise and sing, or repeat aloud a familiar passage, or read in unison; or perhaps he has subtly left the thread of his discourse to tell a story that, from long experience, he knew would not fail to bring his hearers to a common feeling.
+The evangelist knows this when he has the soloist sing some touching song just before the address. Or he will have the entire congregation sing, and that is the psychology of "Now everybody sing!" for he knows that they who will not join in the song are as yet outside the crowd. Many a time has the popular evangelist stopped in the middle of his talk, when he felt that his hearers were units instead of a molten mass (and a sensitive speaker can feel that condition most depressingly) and suddenly demanded that everyone arise and sing, or repeat aloud a familiar passage, or read in unison; or perhaps he has subtly left the thread of his discourse to tell a story that, from long experience, he knew would not fail to bring his hearers to a common feeling.
 
 These things are important resources for the speaker, and happy is he who uses them worthily and not as a despicable charlatan. The difference between a demagogue and a leader is not so much a matter of method as of principle. Even the most dignified speaker must recognize the eternal laws of human nature. You are by no means urged to become a trickster on the platform--far from it!--but don't kill your speech with dignity. To be icily correct is as silly as to rant. Do neither, but appeal to those world-old elements in your audience that have been recognized by all great speakers from Demosthenes to Sam Small, and see to it that you never debase your powers by arousing your hearers unworthily.
 
@@ -4248,8 +4246,6 @@ Essay! It was no more an essay than a twig is a tree, for the gowk had stuck in 
 
 He had brought himself to public scorn for lack of a word. What word? they asked testily; but even now he could not tell. He had wanted a Scotch word that would signify how many people were in church, and it was on the tip of his tongue, but would come no farther. Puckle was nearly the word, but it did not mean so many people as he meant. The hour had gone by just like winking; he had forgotten all about time while searching his mind for the word.
 
-*
-
 The other five [examiners] were furious.... "You little tattie doolie," Cathro roared, "were there not a dozen words to wile from if you had an ill-will to puckle? What ailed you at manzy, or--"
 
 "I thought of manzy," replied Tommy, woefully, for he was ashamed of himself, "but--but a manzy's a swarm. It would mean that the folk in the kirk were buzzing thegither like bees, instead of sitting still."
@@ -4285,8 +4281,6 @@ Mr. Ogilvy, who had been hiding his admiration with difficulty, spread a net for
 "It is so easy, too, to find the right word," said Mr. Gloag.
 
 "It's no; it's difficult as to hit a squirrel," cried Tommy, and again Mr. Ogilvy nodded approval.
-
-*
 
 And then an odd thing happened. As they were preparing to leave the school [Cathro having previously run Tommy out by the neck], the door opened a little and there appeared in the aperture the face of Tommy, tear-stained but excited. "I ken the word now," he cried, "it came to me a' at once; it is hantle!"
 
@@ -4325,8 +4319,6 @@ CHAPTER XXVIII
 MEMORY TRAINING
 
 Lulled in the countless chambers of the brain, Our thoughts are linked by many a hidden chain; Awake but one, and lo! what myriads rise! Each stamps its image as the other flies!
-
-*
 
 Hail, memory, hail! in thy exhaustless mine From age to age unnumber'd treasures shine! Thought and her shadowy brood thy call obey, And Place and Time are subject to thy sway!
 
@@ -4544,6 +4536,8 @@ The Rapidan suggests another scene to which allusion has often been made since t
 
 WELCOME TO KOSSUTH
 
+(Extract)
+
 Let me ask you to imagine that the contest, in which the United States asserted their independence of Great Britain, had been unsuccessful; that our armies, through treason or a league of tyrants against us, had been broken and scattered; that the great men who led them, and who swayed our councils--our Washington, our Franklin, and the venerable president of the American Congress--had been driven forth as exiles. If there had existed at that day, in any part of the civilized world, a powerful Republic, with institutions resting on the same foundations of liberty which our own countrymen sought to establish, would there have been in that Republic any hospitality too cordial, any sympathy too deep, any zeal for their glorious but unfortunate cause, too fervent or too active to be shown toward these illustrious fugitives? Gentlemen, the case I have supposed is before you. The Washingtons, the Franklins, the Hancocks of Hungary, driven out by a far worse tyranny than was ever endured here, are wanderers in foreign lands. Some of them have sought a refuge in our country--one sits with this company our guest to-night--and we must measure the duty we owe them by the same standard which we would have had history apply, if our ancestors had met with a fate like theirs.
 
 --WILLIAM CULLEN BRYANT.
@@ -4566,11 +4560,15 @@ I would have the influence of these institutions on the side of religion and mor
 
 EULOGY OF GARFIELD
 
+(Extract)
+
 Great in life, he was surpassingly great in death. For no cause, in the very frenzy of wantonness and wickedness, by the red hand of murder, he was thrust from the full tide of this world's interest, from its hopes, its aspirations, its victories, into the visible presence of death--and he did not quail. Not alone for the one short moment in which, stunned and dazed, he could give up life, hardly aware of its relinquishment, but through days of deadly languor, through weeks of agony, that was not less agony because silently borne, with clear sight and calm courage, he looked into his open grave. What blight and ruin met his anguished eyes, whose lips may tell--what brilliant, broken plans, what baffled, high ambitions, what sundering of strong, warm, manhood's friendships, what bitter rending of sweet household ties! Behind him a proud, expectant nation, a great host of sustaining friends, a cherished and happy mother, wearing the full rich honors of her early toil and tears; the wife of his youth, whose whole life lay in his; the little boys not yet emerged from childhood's day of frolic; the fair young daughter; the sturdy sons just springing into closest companionship, claiming every day and every day rewarding a father's love and care; and in his heart the eager, rejoicing power to meet all demand. Before him, desolation and great darkness! And his soul was not shaken. His countrymen were thrilled with instant, profound and universal sympathy. Masterful in his mortal weakness, he became the centre of a nation's love, enshrined in the prayers of a world. But all the love and all the sympathy could not share with him his suffering. He trod the wine press alone. With unfaltering front he faced death. With unfailing tenderness he took leave of life. Above the demoniac hiss of the assassin's bullet he heard the voice of God. With simple resignation he bowed to the Divine decree.
 
 --JAMES G. BLAINE, delivered at the memorial service held by the U.S. Senate and House of Representatives.
 
 EULOGY OF LEE
+
+(Extract)
 
 At the bottom of all true heroism is unselfishness. Its crowning expression is sacrifice. The world is suspicious of vaunted heroes. But when the true hero has come, and we know that here he is in verity, ah! how the hearts of men leap forth to greet him! how worshipfully we welcome God's noblest work--the strong, honest, fearless, upright man. In Robert Lee was such a hero vouchsafed to us and to mankind, and whether we behold him declining command of the federal army to fight the battles and share the miseries of his own people; proclaiming on the heights in front of Gettysburg that the fault of the disaster was his own; leading charges in the crisis of combat; walking under the yoke of conquest without a murmur of complaint; or refusing fortune to come here and train the youth of his country in the paths of duty,--he is ever the same meek, grand, self-sacrificing spirit. Here he exhibited qualities not less worthy and heroic than those displayed on the broad and open theater of conflict, when the eyes of nations watched his every action. Here in the calm repose of civil and domestic duties, and in the trying routine of incessant tasks, he lived a life as high as when, day by day, he marshalled and led his thin and wasting lines, and slept by night upon the field that was to be drenched again in blood upon the morrow. And now he has vanished from us forever. And is this all that is left of him--this handful of dust beneath the marble stone? No! the ages answer as they rise from the gulfs of time, where lie the wrecks of kingdoms and estates, holding up in their hands as their only trophies, the names of those who have wrought for man in the love and fear of God, and in love--unfearing for their fellow-men. No! the present answers, bending by his tomb. No! the future answers as the breath of the morning fans its radiant brow, and its soul drinks in sweet inspirations from the lovely life of Lee. No! methinks the very heavens echo, as melt into their depths the words of reverent love that voice the hearts of men to the tingling stars.
 
@@ -5146,6 +5144,8 @@ JOHN MORLEY
 
 FOUNDER'S DAY ADDRESS
 
+(Abridged)
+
 Carnegie Institute, Pittsburgh, Pa., November 3, 1904.
 
 What is so hard as a just estimate of the events of our own time? It is only now, a century and a half later, that we really perceive that a writer has something to say for himself when he calls Wolfe's exploit at Quebec the turning point in modern history. And to-day it is hard to imagine any rational standard that would not make the American Revolution--an insurrection of thirteen little colonies, with a population of 3,000,000 scattered in a distant wilderness among savages--a mightier event in many of its aspects than the volcanic convulsion in France. Again, the upbuilding of your great West on this continent is reckoned by some the most important world movement of the last hundred years. But is it more important than the amazing, imposing and perhaps disquieting apparition of Japan? One authority insists that when Russia descended into the Far East and pushed her frontier on the Pacific to the forty-third degree of latitude that was one of the most far-reaching facts of modern history, tho it almost escaped the eyes of Europe--all her perceptions then monopolized by affairs in the Levant. Who can say? Many courses of the sun were needed before men could take the full historic measures of Luther, Calvin, Knox; the measure of Loyola, the Council of Trent, and all the counter-reformation. The center of gravity is forever shifting, the political axis of the world perpetually changing. But we are now far enough off to discern how stupendous a thing was done when, after two cycles of bitter war, one foreign, the other civil and intestine, Pitt and Washington, within a span of less than a score of years, planted the foundations of the American Republic.
@@ -5269,6 +5269,8 @@ But we have faith that we shall not prove false to memories of the men of the mi
 To do so, we must show, not merely in great crises, but in the everyday affairs of life, the qualities of practical intelligence, of courage, of hardihood, and endurance, and, above all, the power of devotion to a lofty ideal, which made great the men who founded this Republic in the days of Washington; which made great the men who preserved this Republic in the days of Abraham Lincoln.
 
 ON AMERICAN MOTHERHOOD[38]
+
+(1905)
 
 In our modern industrial civilization there are many and grave dangers to counterbalance the splendors and the triumphs. It is not a good thing to see cities grow at disproportionate speed relatively to the country; for the small land owners, the men who own their little homes, and therefore to a very large extent the men who till farms, the men of the soil, have hitherto made the foundation of lasting national life in every State; and, if the foundation becomes either too weak or too narrow, the superstructure, no matter how attractive, is in imminent danger of falling.
 
