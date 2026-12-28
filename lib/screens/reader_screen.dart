@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -63,6 +64,14 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   double _drag = 0;
   int _total = 1;
   bool _spread = false;
+
+  // Where he stopped: the page's character offset and the box it was set in,
+  // plus the page starts already laid out for that box.
+  String _markSize = '';
+  int _markOffset = 0;
+  Map<String, List<int>> _startsBySize = {};
+  Timer? _startsTimer;
+  bool _edgeDrag = false;
   static const _spreadMin = 600.0;
 
   @override
@@ -74,8 +83,26 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _startsTimer?.cancel();
+    _saveStarts();
     _anim.dispose();
     super.dispose();
+  }
+
+  String _sizeKey(Size box) => '${box.width.round()}x${box.height.round()}';
+
+  /// Keeps the pages already laid out for this box, so the next open does not
+  /// set a long book again from its first page.
+  void _saveStarts() {
+    final pager = _pager;
+    if (pager == null || _box == Size.zero) return;
+    _startsBySize[_sizeKey(_box)] = pager.starts;
+    BookStore.savePageStarts(widget.book, _startsBySize);
+  }
+
+  void _scheduleStartsSave() {
+    _startsTimer?.cancel();
+    _startsTimer = Timer(const Duration(milliseconds: 1200), _saveStarts);
   }
 
   Future<void> _open({bool force = false}) async {
@@ -86,9 +113,16 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     _saved = await BookStore.position(widget.book);
     try {
       final text = widget.sampleText ?? await BookStore.text(widget.book, force: force);
+      final mark = await BookStore.bookmark(widget.book);
+      final starts = await BookStore.pageStarts(widget.book);
       if (!mounted) return;
       setState(() {
         _text = text;
+        _startsBySize = starts;
+        if (mark != null) {
+          _markSize = mark.size;
+          _markOffset = mark.offset;
+        }
         _loading = false;
       });
     } catch (_) {
@@ -115,17 +149,24 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     if (_pager != null && _box == box && _spread == spread) return;
     _box = box;
     _spread = spread;
+    final key = _sizeKey(box);
     final pager = BookPager(
       text: _text,
       style: _bodyStyle,
       box: box,
       dir: _rtl ? TextDirection.rtl : TextDirection.ltr,
     );
+    // Pages already laid out for this box come back from the store, so a long
+    // book opens on the page he left instead of setting every page before it.
+    final saved = _startsBySize[key];
+    if (saved != null && saved.isNotEmpty) pager.restore(saved);
     pager.pageAt(0);
     _pager = pager;
     _total = math.max(1, pager.estimate);
     if (widget.debugPage != null) {
       _page = widget.debugPage!.clamp(0, _total - 1);
+    } else if (_markSize == key && _markOffset > 0 && pager.pageForOffset(_markOffset) >= 0) {
+      _page = pager.pageForOffset(_markOffset);
     } else if (_saved > 0) {
       _page = ((_saved * (_total - 1)).round()).clamp(0, _total - 1);
     }
@@ -162,6 +203,13 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   void _remember() {
     final last = math.max(1, _total - 1);
     BookStore.savePosition(widget.book, (_page / last).clamp(0.0, 1.0));
+    final pager = _pager;
+    if (pager == null) return;
+    final offset = pager.pageAt(_page).start;
+    _markOffset = offset;
+    _markSize = _sizeKey(_box);
+    BookStore.saveBookmark(widget.book, BookMark(size: _markSize, offset: offset));
+    _scheduleStartsSave();
   }
 
   @override
@@ -232,34 +280,46 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       final animating = _anim.isAnimating || _dragging || widget.debugTurn != null;
       final turn = widget.debugTurn ?? (animating ? _ease.value : 0.0);
 
-      return Padding(
-        padding: desk,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) {
-            final x = d.localPosition.dx;
-            final tappedFar = _rtl ? x < paperW / 3 : x > paperW * 2 / 3;
-            _go(forward: tappedFar);
-          },
-          onHorizontalDragStart: (_) => setState(() {
-            _dragging = true;
+      // The whole body takes the gesture, margin included, so a tap or a drag
+      // that starts on the dark desk still turns the page.
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) {
+          final x = d.localPosition.dx - desk.left;
+          // A tap anywhere goes forward. Only the strip along the spine goes
+          // back, the way the two sides of a paper page behave.
+          final back = _rtl ? x >= paperW * 0.75 : x <= paperW * 0.25;
+          _go(forward: !back);
+        },
+        onHorizontalDragDown: (d) {
+          // A finger that lands in the first 24 px of the screen belongs to
+          // the browser's own back gesture, not to the book. This is the
+          // pointer down, before the drag has moved anywhere.
+          _edgeDrag = d.globalPosition.dx < 24;
+        },
+        onHorizontalDragStart: (_) => setState(() {
+          _dragging = true;
+          _drag = 0;
+        }),
+        onHorizontalDragUpdate: (d) {
+          setState(() {
+            _drag += _rtl ? -d.delta.dx : d.delta.dx;
+            _drag = _drag.clamp(-paperW, paperW);
+          });
+        },
+        onHorizontalDragEnd: (_) {
+          final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
+          final forward = _rtl ? _drag < 0 : _drag > 0;
+          final edge = _edgeDrag;
+          setState(() {
+            _dragging = false;
             _drag = 0;
-          }),
-          onHorizontalDragUpdate: (d) {
-            setState(() {
-              _drag += _rtl ? -d.delta.dx : d.delta.dx;
-              _drag = _drag.clamp(-paperW, paperW);
-            });
-          },
-          onHorizontalDragEnd: (_) {
-            final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
-            final forward = _rtl ? _drag < 0 : _drag > 0;
-            setState(() {
-              _dragging = false;
-              _drag = 0;
-            });
-            if (p > 0.3) _go(forward: forward);
-          },
+            _edgeDrag = false;
+          });
+          if (!edge && p > 0.15) _go(forward: forward);
+        },
+        child: Padding(
+          padding: desk,
           child: spread
               ? _spreadView(turn: animating ? (_forward ? turn : 1 - turn) : 0, animating: animating)
               : _singleView(turn: animating ? (_forward ? turn : 1 - turn) : 0, animating: animating),

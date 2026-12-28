@@ -107,6 +107,15 @@ jobs:
             --dart-define=ROLEPLAY_URL=${{ env.ROLEPLAY_URL }} \
             --dart-define=ROLEPLAY_KEY=${{ env.ROLEPLAY_KEY }} \
             --dart-define=BOOKS_BASE=${{ env.BOOKS_BASE }}
+      - name: The service worker that keeps the app on the phone
+        run: |
+          set -euo pipefail
+          V="$(echo "${GITHUB_SHA}" | cut -c1-12)"
+          sed "s/__FAHEM_VERSION__/${V}/g" web/sw.js > build/web/flutter_service_worker.js
+          grep -q "fahem-shell-${V}" build/web/flutter_service_worker.js
+          grep -q 'serviceWorkerVersion: "' build/web/flutter_bootstrap.js
+          echo "worker stamped ${V}"
+
       - name: The book files go up with the site
         run: test -f build/web/books/tawq.txt && ls build/web/books | wc -l
       - uses: actions/upload-pages-artifact@v3
