@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// A book on the shelf. Hosted books (public domain) can be read inside the
 /// app; link books are still in copyright and only carry a note and a link.
 class Book {
@@ -17,7 +16,7 @@ class Book {
   final String track;
   final String note;
   final String action;
-  final String kind; // gutenberg | wikisource | link
+  final String kind; // gutenberg | wikisource | text | link
   final String licence;
   final String checked;
   final String checkedEn;
@@ -45,33 +44,35 @@ class Book {
     this.publisher,
   });
 
-  bool get hosted => kind == 'gutenberg' || kind == 'wikisource';
+  bool get hosted => kind != 'link';
 
   factory Book.fromJson(Map<String, dynamic> j) => Book(
-        id: j['id'] as String,
-        title: j['title'] as String,
-        author: j['author'] as String,
-        died: (j['died'] ?? '') as String,
-        lang: j['lang'] as String,
-        track: j['track'] as String,
-        note: j['note'] as String,
-        action: j['action'] as String,
-        kind: j['kind'] as String,
-        licence: j['licence'] as String,
-        checked: j['checked'] as String,
-        checkedEn: (j['checked_en'] ?? j['checked']) as String,
-        gid: j['gid'] as int?,
-        page: j['page'] as String?,
-        url: j['url'] as String?,
-        publisher: j['publisher'] as String?,
-      );
+    id: j['id'] as String,
+    title: j['title'] as String,
+    author: j['author'] as String,
+    died: (j['died'] ?? '') as String,
+    lang: j['lang'] as String,
+    track: j['track'] as String,
+    note: j['note'] as String,
+    action: j['action'] as String,
+    kind: j['kind'] as String,
+    licence: j['licence'] as String,
+    checked: j['checked'] as String,
+    checkedEn: (j['checked_en'] ?? j['checked']) as String,
+    gid: j['gid'] as int?,
+    page: j['page'] as String?,
+    url: j['url'] as String?,
+    publisher: j['publisher'] as String?,
+  );
 }
 
 class Shelf {
   static Future<List<Book>> load() async {
     final raw = await rootBundle.loadString('assets/data/books.json');
     final map = jsonDecode(raw) as Map<String, dynamic>;
-    return (map['books'] as List).map((e) => Book.fromJson(e as Map<String, dynamic>)).toList();
+    return (map['books'] as List)
+        .map((e) => Book.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }
 
@@ -98,14 +99,20 @@ class BookMark {
 
 /// Downloads a book once and keeps it, and remembers where he stopped.
 class BookStore {
-  static Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
+  static Future<SharedPreferences> get _prefs =>
+      SharedPreferences.getInstance();
 
-  static Future<String?> cached(Book b) async => (await _prefs).getString('fahem.book.${b.id}');
+  static Future<String?> cached(Book b) async =>
+      (await _prefs).getString('fahem.book.${b.id}');
 
-  static Future<double> position(Book b) async => (await _prefs).getDouble('fahem.bookpos.${b.id}') ?? 0;
+  static Future<double> position(Book b) async =>
+      (await _prefs).getDouble('fahem.bookpos.${b.id}') ?? 0;
 
   static Future<void> savePosition(Book b, double fraction) async =>
-      (await _prefs).setDouble('fahem.bookpos.${b.id}', fraction.clamp(0, 1).toDouble());
+      (await _prefs).setDouble(
+        'fahem.bookpos.${b.id}',
+        fraction.clamp(0, 1).toDouble(),
+      );
 
   /// The bookmark: which page, by character offset, and in which box.
   static Future<BookMark?> bookmark(Book b) async {
@@ -119,7 +126,10 @@ class BookStore {
   }
 
   static Future<void> saveBookmark(Book b, BookMark mark) async =>
-      (await _prefs).setString('fahem.bookmark.${b.id}', jsonEncode(mark.toJson()));
+      (await _prefs).setString(
+        'fahem.bookmark.${b.id}',
+        jsonEncode(mark.toJson()),
+      );
 
   /// The page starts already laid out, per box size, so reopening a long book
   /// does not set every page from the first one again.
@@ -143,14 +153,20 @@ class BookStore {
     }
   }
 
-  static Future<void> savePageStarts(Book b, Map<String, List<int>> starts) async {
+  static Future<void> savePageStarts(
+    Book b,
+    Map<String, List<int>> starts,
+  ) async {
     if (starts.isEmpty) return;
     final keys = starts.keys.toList();
     while (keys.length > 2) {
       starts.remove(keys.removeAt(0));
     }
     try {
-      await (await _prefs).setString('fahem.bookstarts.${b.id}', jsonEncode(starts));
+      await (await _prefs).setString(
+        'fahem.bookstarts.${b.id}',
+        jsonEncode(starts),
+      );
     } catch (_) {
       // A book too long for the store simply opens the slow way next time.
     }

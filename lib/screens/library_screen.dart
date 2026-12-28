@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../books.dart';
 import '../data.dart';
 import '../theme.dart';
 import 'reader_screen.dart';
 
-/// The library: books tied to the tracks. Public-domain ones are read inside
-/// the app; the rest carry a note and a link to the publisher.
+/// The library: books tied to the tracks. Every one of them opens inside the
+/// reader, so the shelf never sends him out of the app.
 class LibraryScreen extends StatelessWidget {
   final List<Book> books;
   final Content content;
@@ -18,7 +17,10 @@ class LibraryScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 30),
       children: [
-        const Text('مكتبة', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+        const Text(
+          'مكتبة',
+          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 8),
         const Text(
           'كتب كل واحدة فيها حاجة تتعمل، مش قايمة مشهورين. اللي مكتوب عليه «جوه التطبيق» بيتقرا هنا وانت أوفلاين.',
@@ -36,15 +38,32 @@ class LibraryScreen extends StatelessWidget {
     return [
       Row(
         children: [
-          Container(width: 6, height: 6, decoration: BoxDecoration(color: trackColor(t.id), shape: BoxShape.circle)),
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: trackColor(t.id),
+              shape: BoxShape.circle,
+            ),
+          ),
           const SizedBox(width: 8),
-          Text(t.name, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)),
+          Text(
+            t.name,
+            style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(width: 8),
-          Text('${items.length}', style: const TextStyle(fontSize: 13, color: Pal.muted)),
+          Text(
+            '${items.length}',
+            style: const TextStyle(fontSize: 13, color: Pal.muted),
+          ),
         ],
       ),
       const SizedBox(height: 12),
-      for (final b in items) Padding(padding: const EdgeInsets.only(bottom: 12), child: _card(context, b, t.id)),
+      for (final b in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _card(context, b, t.id),
+        ),
       const SizedBox(height: 14),
     ];
   }
@@ -70,12 +89,19 @@ class LibraryScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     b.title,
-                    style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      height: 1.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: tc.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(8),
@@ -112,7 +138,11 @@ class LibraryScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       b.action,
-                      style: const TextStyle(fontSize: 13.5, height: 1.8, color: Pal.text),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        height: 1.8,
+                        color: Pal.text,
+                      ),
                     ),
                   ),
                 ],
@@ -121,11 +151,11 @@ class LibraryScreen extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(b.hosted ? Icons.menu_book_outlined : Icons.open_in_new, size: 14, color: tc),
+                Icon(Icons.menu_book_outlined, size: 14, color: tc),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    b.hosted ? 'جوه التطبيق · بينزل أول مرة' : 'عند ${b.publisher ?? 'الناشر'}',
+                    'جوه التطبيق · بينزل أول مرة',
                     style: TextStyle(fontSize: 12, color: tc),
                   ),
                 ),
@@ -138,12 +168,8 @@ class LibraryScreen extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context, Book b) async {
-    if (b.hosted) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReaderScreen(book: b)));
-      return;
-    }
-    final uri = Uri.tryParse(b.url ?? '');
-    if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ReaderScreen(book: b)));
   }
 }
