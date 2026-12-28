@@ -26,7 +26,13 @@ class ReaderScreen extends StatefulWidget {
   final int? debugPage;
   final double? debugTurn;
 
-  const ReaderScreen({super.key, required this.book, this.sampleText, this.debugPage, this.debugTurn});
+  const ReaderScreen({
+    super.key,
+    required this.book,
+    this.sampleText,
+    this.debugPage,
+    this.debugTurn,
+  });
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -41,7 +47,8 @@ class _Paper {
   static const rule = Color(0xFFC9B695);
 }
 
-class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderStateMixin {
+class _ReaderScreenState extends State<ReaderScreen>
+    with SingleTickerProviderStateMixin {
   // preserve: with "Reduce Motion" on (which iOS Safari reports to Flutter as
   // disableAnimations) a normal controller collapses the turn to about 5% of
   // its length, so the page swapped with no animation at all. The turn is the
@@ -123,7 +130,8 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     });
     _saved = await BookStore.position(widget.book);
     try {
-      final text = widget.sampleText ?? await BookStore.text(widget.book, force: force);
+      final text =
+          widget.sampleText ?? await BookStore.text(widget.book, force: force);
       final mark = await BookStore.bookmark(widget.book);
       final starts = await BookStore.pageStarts(widget.book);
       if (!mounted) return;
@@ -148,12 +156,12 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   bool get _rtl => widget.book.lang == 'ar';
 
   TextStyle get _bodyStyle => TextStyle(
-        fontFamily: 'Tajawal',
-        fontSize: _rtl ? 18 : 17,
-        height: _rtl ? 2.05 : 1.85,
-        color: _Paper.ink,
-        letterSpacing: _rtl ? 0 : 0.1,
-      );
+    fontFamily: 'Tajawal',
+    fontSize: _rtl ? 18 : 17,
+    height: _rtl ? 2.05 : 1.85,
+    color: _Paper.ink,
+    letterSpacing: _rtl ? 0 : 0.1,
+  );
 
   /// Lays the book out for this box, once per size.
   void _ensurePager(Size box, bool spread) {
@@ -201,7 +209,12 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   /// How far the leaf has come over: 0 flat, 1 fully turned. It follows the
   /// finger while he drags, and the animation once he lets go.
   double get _turnProgress {
-    if (_anim.isAnimating) return _from + (_to - _from) * _ease.value;
+    // While the settle runs, and on the frame it finishes, the leaf keeps the
+    // place the animation left it, so the handover to the settled page never
+    // flashes the page he was leaving.
+    if (_anim.isAnimating || _anim.value > 0) {
+      return _from + (_to - _from) * _ease.value;
+    }
     return _dragging ? _turn : 0;
   }
 
@@ -242,7 +255,11 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     if (_anim.isAnimating) return;
     final step = _spread ? 2 : 1;
     if (!forward && _page - step < 0) return;
-    if (forward && _pager != null && _pager!.exhausted && _page >= _pager!.computed - 1) return;
+    if (forward &&
+        _pager != null &&
+        _pager!.exhausted &&
+        _page >= _pager!.computed - 1)
+      return;
     _arm(forward: forward, from: forward ? 0.0 : 1.0, to: forward ? 1.0 : 0.0);
     if (!animate) {
       _commit();
@@ -268,7 +285,10 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     final offset = pager.pageAt(_page).start;
     _markOffset = offset;
     _markSize = _sizeKey(_box);
-    BookStore.saveBookmark(widget.book, BookMark(size: _markSize, offset: offset));
+    BookStore.saveBookmark(
+      widget.book,
+      BookMark(size: _markSize, offset: offset),
+    );
     _scheduleStartsSave();
   }
 
@@ -279,7 +299,10 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: Icon(_rtl ? Icons.arrow_forward : Icons.arrow_back, color: Pal.muted),
+            icon: Icon(
+              _rtl ? Icons.arrow_forward : Icons.arrow_back,
+              color: Pal.muted,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
@@ -300,9 +323,16 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
-            SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
             SizedBox(height: 14),
-            Text('بينزل أول مرة، ثانية واحدة…', style: TextStyle(fontSize: 14, color: Pal.muted)),
+            Text(
+              'بينزل أول مرة، ثانية واحدة…',
+              style: TextStyle(fontSize: 14, color: Pal.muted),
+            ),
           ],
         ),
       );
@@ -320,99 +350,120 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
                 style: TextStyle(fontSize: 15.5, height: 1.8),
               ),
               const SizedBox(height: 14),
-              FilledButton(onPressed: () => _open(force: true), child: const Text('جرّب تاني')),
+              FilledButton(
+                onPressed: () => _open(force: true),
+                child: const Text('جرّب تاني'),
+              ),
             ],
           ),
         ),
       );
     }
-    return LayoutBuilder(builder: (context, c) {
-      // The paper sits on the dark desk with a margin; a wide window opens the
-      // book to two pages, the way a real book lies open.
-      const desk = EdgeInsets.fromLTRB(14, 6, 14, 18);
-      final paperW = c.maxWidth - desk.horizontal;
-      final paperH = c.maxHeight - desk.vertical;
-      final spread = paperW >= _spreadMin;
-      final halfW = spread ? (paperW - 1) / 2 : paperW;
-      final inner = Size(halfW - 58, paperH - 96);
-      _ensurePager(inner, spread);
+    return LayoutBuilder(
+      builder: (context, c) {
+        // The paper sits on the dark desk with a margin; a wide window opens the
+        // book to two pages, the way a real book lies open.
+        const desk = EdgeInsets.fromLTRB(14, 6, 14, 18);
+        final paperW = c.maxWidth - desk.horizontal;
+        final paperH = c.maxHeight - desk.vertical;
+        final spread = paperW >= _spreadMin;
+        final halfW = spread ? (paperW - 1) / 2 : paperW;
+        final inner = Size(halfW - 58, paperH - 96);
+        _ensurePager(inner, spread);
 
-      final turn = widget.debugTurn ?? _turnProgress;
+        final turn = widget.debugTurn ?? _turnProgress;
 
-      // The whole body takes the gesture, margin included, so a tap or a drag
-      // that starts on the dark desk still turns the page.
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (d) {
-          final x = d.localPosition.dx - desk.left;
-          // A tap anywhere goes forward. Only the strip along the spine goes
-          // back, the way the two sides of a paper page behave.
-          final back = _rtl ? x >= paperW * 0.75 : x <= paperW * 0.25;
-          _go(forward: !back);
-        },
-        onHorizontalDragDown: (d) {
-          // A finger that lands in the first 24 px of the screen belongs to
-          // the browser's own back gesture, not to the book. This is the
-          // pointer down, before the drag has moved anywhere.
-          _edgeDrag = d.globalPosition.dx < 24;
-        },
-        onHorizontalDragStart: (_) => setState(() {
-          _dragging = true;
-          _drag = 0;
-          _turn = 0;
-        }),
-        onHorizontalDragUpdate: (d) {
-          setState(() {
-            _drag += _rtl ? -d.delta.dx : d.delta.dx;
-            _drag = _drag.clamp(-paperW, paperW);
+        // The whole body takes the gesture, margin included, so a tap or a drag
+        // that starts on the dark desk still turns the page.
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (_) {
+            // A tap anywhere on the page turns it forward, the same turn the
+            // finger makes. Going back is the drag, or the arrow at the top.
+            _go(forward: true);
+          },
+          onHorizontalDragDown: (d) {
+            // A finger that lands in the first 24 px of the screen belongs to
+            // the browser's own back gesture, not to the book. This is the
+            // pointer down, before the drag has moved anywhere.
+            _edgeDrag = d.globalPosition.dx < 24;
+          },
+          onHorizontalDragStart: (_) => setState(() {
+            _dragging = true;
+            _drag = 0;
+            _turn = 0;
+          }),
+          onHorizontalDragUpdate: (d) {
+            setState(() {
+              _drag += _rtl ? -d.delta.dx : d.delta.dx;
+              _drag = _drag.clamp(-paperW, paperW);
+              final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
+              final forward = _rtl ? _drag < 0 : _drag > 0;
+              final step = _spread ? 2 : 1;
+              if (forward) {
+                _leafFront = _spread ? _page + 1 : _page;
+                _leafBack = _leafFront + step;
+                _turn = p;
+              } else if (_page - step >= 0) {
+                _leafBack = _spread ? _page + 1 : _page;
+                _leafFront = _leafBack - step;
+                _turn = 1 - p;
+              } else {
+                _turn = 0;
+              }
+              _from = _turn;
+              _to = _turn;
+            });
+          },
+          onHorizontalDragEnd: (_) {
             final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
             final forward = _rtl ? _drag < 0 : _drag > 0;
-            final step = _spread ? 2 : 1;
-            if (forward) {
-              _leafFront = _spread ? _page + 1 : _page;
-              _leafBack = _leafFront + step;
-              _turn = p;
-            } else if (_page - step >= 0) {
-              _leafBack = _spread ? _page + 1 : _page;
-              _leafFront = _leafBack - step;
-              _turn = 1 - p;
-            } else {
-              _turn = 0;
+            final edge = _edgeDrag;
+            final start = _turn;
+            if (edge) {
+              setState(() {
+                _dragging = false;
+                _drag = 0;
+                _edgeDrag = false;
+                _turn = 0;
+              });
+              return;
             }
-            _from = _turn;
-            _to = _turn;
-          });
-        },
-        onHorizontalDragEnd: (_) {
-          final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
-          final forward = _rtl ? _drag < 0 : _drag > 0;
-          final edge = _edgeDrag;
-          final start = _turn;
-          setState(() {
-            _dragging = false;
-            _drag = 0;
-            _edgeDrag = false;
-          });
-          if (edge || p < 0.02) {
-            setState(() => _turn = 0);
-            return;
-          }
-          // Past a quarter of the page the turn finishes; short of that it
-          // settles back where it came from.
-          final target = p > 0.25 ? (forward ? 1.0 : 0.0) : (forward ? 0.0 : 1.0);
-          _from = start;
-          _to = target;
-          final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-          _anim.duration = Duration(milliseconds: calm ? 170 : 260);
-          setState(() {});
-          _anim.forward(from: 0);
-        },
-        child: Padding(
-          padding: desk,
-          child: spread ? _spreadView(turn: turn) : _singleView(turn: turn),
-        ),
-      );
-    });
+            // A finger that barely moved is a tap that wobbled, not a drag: play
+            // the same turn a tap plays instead of dropping it.
+            if (p < 0.02) {
+              setState(() {
+                _dragging = false;
+                _drag = 0;
+                _turn = 0;
+              });
+              _go(forward: true);
+              return;
+            }
+            // Past a quarter of the page the turn finishes; short of that it
+            // settles back where it came from. The animation starts in the same
+            // build that drops the drag, so no frame lands on a flat page in
+            // between and the leaf picks up exactly where his finger left it.
+            final target = p > 0.25
+                ? (forward ? 1.0 : 0.0)
+                : (forward ? 0.0 : 1.0);
+            final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+            setState(() {
+              _dragging = false;
+              _drag = 0;
+              _from = start;
+              _to = target;
+              _anim.duration = Duration(milliseconds: calm ? 170 : 260);
+              _anim.forward(from: 0);
+            });
+          },
+          child: Padding(
+            padding: desk,
+            child: spread ? _spreadView(turn: turn) : _singleView(turn: turn),
+          ),
+        );
+      },
+    );
   }
 
   /// One page at a time, for a phone held upright: the leaf turns on the spine
@@ -523,7 +574,11 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
         color: _Paper.sheet,
         borderRadius: BorderRadius.circular(3),
         boxShadow: const [
-          BoxShadow(color: Color(0x77000000), blurRadius: 12, offset: Offset(0, 4)),
+          BoxShadow(
+            color: Color(0x77000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -539,8 +594,12 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: outer == 'right' ? Alignment.centerLeft : Alignment.centerRight,
-                  end: outer == 'right' ? Alignment.centerRight : Alignment.centerLeft,
+                  begin: outer == 'right'
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  end: outer == 'right'
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
                   colors: const [Color(0x44000000), Color(0x00000000)],
                 ),
               ),
@@ -567,7 +626,11 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: outer == 'right' ? TextAlign.right : TextAlign.left,
-            style: const TextStyle(fontSize: 10.5, color: _Paper.inkSoft, letterSpacing: 0.4),
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: _Paper.inkSoft,
+              letterSpacing: 0.4,
+            ),
           ),
           const SizedBox(height: 14),
           Expanded(
@@ -581,10 +644,16 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
           ),
           const SizedBox(height: 8),
           Align(
-            alignment: outer == 'right' ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: outer == 'right'
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: Text(
               number,
-              style: const TextStyle(fontSize: 11.5, color: _Paper.inkSoft, letterSpacing: 0.6),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: _Paper.inkSoft,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
         ],
@@ -594,7 +663,9 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
 
   Widget _titlePage() {
     final b = widget.book;
-    final licence = _rtl ? '${b.licence}\nاتفحص: ${b.checked}' : '${b.licence}\nChecked: ${b.checkedEn}';
+    final licence = _rtl
+        ? '${b.licence}\nاتفحص: ${b.checked}'
+        : '${b.licence}\nChecked: ${b.checkedEn}';
     return Padding(
       padding: const EdgeInsets.fromLTRB(30, 40, 30, 22),
       child: Column(
@@ -604,7 +675,12 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
           Text(
             b.title,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: _rtl ? 26 : 23, height: 1.5, fontWeight: FontWeight.w700, color: _Paper.ink),
+            style: TextStyle(
+              fontSize: _rtl ? 26 : 23,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              color: _Paper.ink,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
@@ -618,7 +694,11 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
           Text(
             licence,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10.5, height: 1.8, color: _Paper.inkSoft),
+            style: const TextStyle(
+              fontSize: 10.5,
+              height: 1.8,
+              color: _Paper.inkSoft,
+            ),
           ),
         ],
       ),

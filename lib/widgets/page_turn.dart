@@ -107,19 +107,28 @@ class PageTurn extends StatelessWidget {
                 ),
               ),
             ),
+            // Coming down on the last degree or two, the sheet fades into the
+            // page it lands on. They are the same page by then, so the fade is
+            // invisible, and it hides the one pixel the rotated copy sits off
+            // by: without it the page sharpens with a tiny snap as it lands.
             Positioned.fill(
-              child: Transform(
-                alignment: hinge,
-                transform: shift * matrix,
-                child: showingBack
-                    // Seen from behind, so it is drawn mirrored: the rotation puts
-                    // the print the right way round again.
-                    ? Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.diagonal3Values(-1, 1, 1),
-                        child: back,
-                      )
-                    : front,
+              child: Opacity(
+                opacity: p > 0.985
+                    ? (1 - (p - 0.985) / 0.014).clamp(0.0, 1.0)
+                    : 1.0,
+                child: Transform(
+                  alignment: hinge,
+                  transform: shift * matrix,
+                  child: showingBack
+                      // Seen from behind, so it is drawn mirrored: the rotation puts
+                      // the print the right way round again.
+                      ? Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.diagonal3Values(-1, 1, 1),
+                          child: back,
+                        )
+                      : front,
+                ),
               ),
             ),
           ],

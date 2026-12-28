@@ -10,38 +10,39 @@ import 'package:fahem/theme.dart';
 /// Arabic prose, repeated so the reader has several pages at phone size. No
 /// digits in it, so the only numbers on screen are page numbers.
 String sample() {
-  const line = 'وكان الملك إذا جلس في مجلسه نظر في أمر رعيته، وقدم من يستحق التقديم، '
+  const line =
+      'وكان الملك إذا جلس في مجلسه نظر في أمر رعيته، وقدم من يستحق التقديم، '
       'وأخر من يستحق التأخير، وعرف لكل إنسان قدره فلم يجاوز به منزلته. '
       'ومن فعل ذلك سلمت له المملكة ودام له الملك، ومن أهمل ذلك تفرق عنه الناس. ';
   return List.filled(14, line).join();
 }
 
 Book book() => const Book(
-      id: 'turn-test',
-      title: 'التاج في أخلاق الملوك',
-      author: 'الجاحظ',
-      died: '٨٦٨',
-      lang: 'ar',
-      track: 'people',
-      note: '',
-      action: '',
-      kind: 'wikisource',
-      licence: 'النص ملكية عامة.',
-      checked: '٢٧ ديسمبر ٢٠٢٦',
-      checkedEn: '27 December 2026',
-    );
+  id: 'turn-test',
+  title: 'التاج في أخلاق الملوك',
+  author: 'الجاحظ',
+  died: '٨٦٨',
+  lang: 'ar',
+  track: 'people',
+  note: '',
+  action: '',
+  kind: 'wikisource',
+  licence: 'النص ملكية عامة.',
+  checked: '٢٧ ديسمبر ٢٠٢٦',
+  checkedEn: '27 December 2026',
+);
 
 Widget app() => MaterialApp(
-      theme: buildTheme(),
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: ReaderScreen(book: book(), sampleText: sample()),
-    );
+  theme: buildTheme(),
+  locale: const Locale('ar'),
+  supportedLocales: const [Locale('ar'), Locale('en')],
+  localizationsDelegates: const [
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: ReaderScreen(book: book(), sampleText: sample()),
+);
 
 Future<void> openAtPhone(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -62,19 +63,33 @@ Future<void> settle(WidgetTester tester) async {
 void expectAt(WidgetTester tester, int page) {
   if (page == 0) {
     // The title page carries no number; page 1 is waiting underneath it.
-    expect(find.text('1'), findsOneWidget, reason: 'page 1 is under the title page');
+    expect(
+      find.text('1'),
+      findsOneWidget,
+      reason: 'page 1 is under the title page',
+    );
     expect(find.text('2'), findsNothing);
     return;
   }
-  expect(find.text('$page'), findsOneWidget, reason: 'expected page $page on top');
-  expect(find.text('${page + 1}'), findsOneWidget, reason: 'page ${page + 1} waits underneath');
+  expect(
+    find.text('$page'),
+    findsOneWidget,
+    reason: 'expected page $page on top',
+  );
+  expect(
+    find.text('${page + 1}'),
+    findsOneWidget,
+    reason: 'page ${page + 1} waits underneath',
+  );
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a tap in the middle of an Arabic page goes forward', (tester) async {
+  testWidgets('a tap in the middle of an Arabic page goes forward', (
+    tester,
+  ) async {
     await openAtPhone(tester);
     expectAt(tester, 0);
     await tester.tapAt(const Offset(195, 420));
@@ -93,14 +108,25 @@ void main() {
     expectAt(tester, 1);
   });
 
-  testWidgets('a tap on the spine strip goes back', (tester) async {
+  testWidgets('a tap anywhere turns the page forward, spine strip too', (
+    tester,
+  ) async {
     await openAtPhone(tester);
     await tester.tapAt(const Offset(195, 420));
     await settle(tester);
     expectAt(tester, 1);
     await tester.tapAt(const Offset(370, 420));
     await settle(tester);
-    expectAt(tester, 0);
+    expectAt(tester, 2);
+  });
+
+  testWidgets('a tap that wobbles a few pixels still turns the page', (
+    tester,
+  ) async {
+    await openAtPhone(tester);
+    await tester.dragFrom(const Offset(195, 420), const Offset(3, 1));
+    await settle(tester);
+    expectAt(tester, 1);
   });
 
   testWidgets('a tap on the dark margin still turns the page', (tester) async {
@@ -120,7 +146,9 @@ void main() {
     expectAt(tester, 1);
   });
 
-  testWidgets('a drag that starts at the screen edge is left to the browser', (tester) async {
+  testWidgets('a drag that starts at the screen edge is left to the browser', (
+    tester,
+  ) async {
     await openAtPhone(tester);
     await tester.dragFrom(const Offset(6, 420), const Offset(260, 0));
     await settle(tester);
