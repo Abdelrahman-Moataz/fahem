@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../book_pages.dart';
-import '../widgets/page_curl.dart';
+import '../widgets/page_turn.dart';
 import '../books.dart';
 import '../theme.dart';
 
@@ -64,9 +64,15 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   BookPager? _pager;
   Size _box = Size.zero;
   int _page = 0;
-  bool _forward = true;
   bool _dragging = false;
   double _drag = 0;
+  // The leaf on screen while it turns: the page being turned, the one it
+  // reveals, and how far over it has gone (0 flat, 1 fully turned).
+  int _leafFront = 0;
+  int _leafBack = 1;
+  double _turn = 0;
+  double _from = 0;
+  double _to = 0;
   int _total = 1;
   bool _spread = false;
 
@@ -188,36 +194,70 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       _page = ((_saved * (_total - 1)).round()).clamp(0, _total - 1);
     }
     if (spread && _page.isOdd) _page -= 1;
+    _leafFront = spread ? _page + 1 : _page;
+    _leafBack = _leafFront + (spread ? 2 : 1);
+  }
+
+  /// How far the leaf has come over: 0 flat, 1 fully turned. It follows the
+  /// finger while he drags, and the animation once he lets go.
+  double get _turnProgress {
+    if (_anim.isAnimating) return _from + (_to - _from) * _ease.value;
+    return _dragging ? _turn : 0;
+  }
+
+  /// Picks the two pages the leaf shows and where the turn starts and ends.
+  void _arm({required bool forward, required double from, required double to}) {
+    final step = _spread ? 2 : 1;
+    if (forward) {
+      _leafFront = _spread ? _page + 1 : _page;
+      _leafBack = _leafFront + step;
+    } else {
+      _leafBack = _spread ? _page + 1 : _page;
+      _leafFront = _leafBack - step;
+    }
+    _from = from;
+    _to = to;
+  }
+
+  void _commit() {
+    setState(() {
+      if (_to == 1) {
+        _page = _spread ? _leafBack - 1 : _leafBack;
+      } else {
+        _page = _spread ? _leafFront - 1 : _leafFront;
+      }
+      if (_page < 0) _page = 0;
+      _anim.value = 0;
+      _from = 0;
+      _to = 0;
+      _turn = 0;
+      _total = math.max(_total, _page + 1);
+      _leafFront = _spread ? _page + 1 : _page;
+      _leafBack = _leafFront + (_spread ? 2 : 1);
+    });
+    _remember();
   }
 
   void _go({required bool forward, bool animate = true}) {
     if (_anim.isAnimating) return;
-    // A shorter turn when the phone asks for less motion, never no turn.
-    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _anim.duration = Duration(milliseconds: calm ? 170 : 340);
     final step = _spread ? 2 : 1;
-    final target = forward ? _page + step : _page - step;
-    if (target < 0) return;
+    if (!forward && _page - step < 0) return;
     if (forward && _pager != null && _pager!.exhausted && _page >= _pager!.computed - 1) return;
-    _forward = forward;
+    _arm(forward: forward, from: forward ? 0.0 : 1.0, to: forward ? 1.0 : 0.0);
     if (!animate) {
-      setState(() => _page = target);
-      _remember();
+      _commit();
       return;
     }
+    // A shorter turn when the phone asks for less motion, never no turn.
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _anim.duration = Duration(milliseconds: calm ? 200 : 380);
     setState(() {});
     _anim.forward(from: 0);
   }
 
   void _onTurnDone(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
-    setState(() {
-      _page += _forward ? (_spread ? 2 : 1) : -(_spread ? 2 : 1);
-      if (_page < 0) _page = 0;
-      _anim.value = 0;
-      _total = math.max(_total, _page + 1);
-    });
-    _remember();
+    _commit();
   }
 
   void _remember() {
@@ -297,8 +337,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       final inner = Size(halfW - 58, paperH - 96);
       _ensurePager(inner, spread);
 
-      final animating = _anim.isAnimating || _dragging || widget.debugTurn != null;
-      final turn = widget.debugTurn ?? (animating ? _ease.value : 0.0);
+      final turn = widget.debugTurn ?? _turnProgress;
 
       // The whole body takes the gesture, margin included, so a tap or a drag
       // that starts on the dark desk still turns the page.
@@ -320,74 +359,98 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
         onHorizontalDragStart: (_) => setState(() {
           _dragging = true;
           _drag = 0;
+          _turn = 0;
         }),
         onHorizontalDragUpdate: (d) {
           setState(() {
             _drag += _rtl ? -d.delta.dx : d.delta.dx;
             _drag = _drag.clamp(-paperW, paperW);
+            final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
+            final forward = _rtl ? _drag < 0 : _drag > 0;
+            final step = _spread ? 2 : 1;
+            if (forward) {
+              _leafFront = _spread ? _page + 1 : _page;
+              _leafBack = _leafFront + step;
+              _turn = p;
+            } else if (_page - step >= 0) {
+              _leafBack = _spread ? _page + 1 : _page;
+              _leafFront = _leafBack - step;
+              _turn = 1 - p;
+            } else {
+              _turn = 0;
+            }
+            _from = _turn;
+            _to = _turn;
           });
         },
         onHorizontalDragEnd: (_) {
           final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
           final forward = _rtl ? _drag < 0 : _drag > 0;
           final edge = _edgeDrag;
+          final start = _turn;
           setState(() {
             _dragging = false;
             _drag = 0;
             _edgeDrag = false;
           });
-          if (!edge && p > 0.15) _go(forward: forward);
+          if (edge || p < 0.02) {
+            setState(() => _turn = 0);
+            return;
+          }
+          // Past a quarter of the page the turn finishes; short of that it
+          // settles back where it came from.
+          final target = p > 0.25 ? (forward ? 1.0 : 0.0) : (forward ? 0.0 : 1.0);
+          _from = start;
+          _to = target;
+          final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+          _anim.duration = Duration(milliseconds: calm ? 170 : 260);
+          setState(() {});
+          _anim.forward(from: 0);
         },
         child: Padding(
           padding: desk,
-          child: spread
-              ? _spreadView(turn: animating ? (_forward ? turn : 1 - turn) : 0, animating: animating)
-              : _singleView(turn: animating ? (_forward ? turn : 1 - turn) : 0, animating: animating),
+          child: spread ? _spreadView(turn: turn) : _singleView(turn: turn),
         ),
       );
     });
   }
 
-  /// One page at a time, for a phone held upright.
-  Widget _singleView({required double turn, required bool animating}) {
+  /// One page at a time, for a phone held upright: the leaf turns on the spine
+  /// and the page it reveals is already underneath it.
+  Widget _singleView({required double turn}) {
     final outer = _rtl ? 'left' : 'right';
-    final under = _leaf(page: animating && _forward ? _page + 1 : _page, outer: outer);
-    final leaf = animating
-        ? _curl(turn: turn, front: _page, back: _page + 1, outer: outer)
-        : _leaf(page: _page, outer: outer);
-    return Stack(
-      children: [
-        Positioned.fill(child: under),
-        Positioned.fill(child: leaf),
-      ],
+    final revealed = _leaf(page: _leafBack, outer: outer);
+    return PageTurn(
+      progress: turn,
+      rtl: _rtl,
+      front: _leaf(page: _leafFront, outer: outer),
+      back: revealed,
+      under: revealed,
     );
   }
 
-  /// Two pages side by side, for a wide window: the first page on the right in
-  /// Arabic, and the whole leaf turning over the spine.
-  Widget _spreadView({required double turn, required bool animating}) {
-    final first = _page;
-    final second = _page + 1;
-    final next = _page + 2;
-
+  /// Two pages side by side, for a wide window: the first page stays put and
+  /// the second is the leaf that turns over the spine.
+  Widget _spreadView({required double turn}) {
     final firstOuter = _rtl ? 'right' : 'left';
     final secondOuter = _rtl ? 'left' : 'right';
-
-    final staticPage = _leaf(page: first, outer: firstOuter);
-    final underPage = _leaf(page: animating ? next + 1 : second, outer: secondOuter);
-    final leaf = animating
-        ? _curl(turn: turn, front: second, back: next, outer: secondOuter)
-        : _leaf(page: second, outer: secondOuter);
-
+    final staticHalf = _leaf(page: _page, outer: firstOuter);
+    final revealed = _leaf(page: _leafBack, outer: secondOuter);
+    final leafHalf = PageTurn(
+      progress: turn,
+      rtl: _rtl,
+      front: _leaf(page: _leafFront, outer: secondOuter),
+      back: revealed,
+      under: revealed,
+    );
     return Stack(
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [Expanded(child: staticPage), Expanded(child: underPage)],
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [Expanded(child: staticPage), Expanded(child: leaf)],
+          children: [
+            Expanded(child: _rtl ? leafHalf : staticHalf),
+            Expanded(child: _rtl ? staticHalf : leafHalf),
+          ],
         ),
         // The spine: a soft dark gutter where the two pages meet.
         Center(
@@ -415,20 +478,6 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
         ),
       ],
     );
-  }
-
-  /// The turning leaf with its back showing, used in both views.
-  Widget _curl({required double turn, required int front, required int back, required String outer}) {
-    final frontSheet = _sheet(front, outer);
-    // The back of the leaf is its own printed page: solid paper, its ink a
-    // touch lighter, with the sheet's own edge so it never looks see-through.
-    final backSheet = Stack(
-      children: [
-        const Positioned.fill(child: ColoredBox(color: _Paper.sheet)),
-        Positioned.fill(child: Opacity(opacity: 0.42, child: _sheet(back, outer))),
-      ],
-    );
-    return PageCurl(progress: turn, rtl: _rtl, front: frontSheet, back: backSheet);
   }
 
   /// One sheet of paper lying on the desk, with the block of pages under it.

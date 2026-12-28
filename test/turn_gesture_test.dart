@@ -57,14 +57,17 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
-/// The page lying on the desk is drawn twice, the sheet and the one under it,
-/// so a page number appears twice at rest.
-void expectPage(WidgetTester tester, int page) {
+/// At rest the sheet on top shows one page number and the page already lying
+/// under it shows the next one.
+void expectAt(WidgetTester tester, int page) {
   if (page == 0) {
-    expect(find.text('1'), findsNothing, reason: 'the title page carries no number');
+    // The title page carries no number; page 1 is waiting underneath it.
+    expect(find.text('1'), findsOneWidget, reason: 'page 1 is under the title page');
+    expect(find.text('2'), findsNothing);
     return;
   }
-  expect(find.text('$page'), findsNWidgets(2), reason: 'expected page $page');
+  expect(find.text('$page'), findsOneWidget, reason: 'expected page $page on top');
+  expect(find.text('${page + 1}'), findsOneWidget, reason: 'page ${page + 1} waits underneath');
 }
 
 void main() {
@@ -73,54 +76,54 @@ void main() {
 
   testWidgets('a tap in the middle of an Arabic page goes forward', (tester) async {
     await openAtPhone(tester);
-    expectPage(tester, 0);
+    expectAt(tester, 0);
     await tester.tapAt(const Offset(195, 420));
     await settle(tester);
-    expectPage(tester, 1);
+    expectAt(tester, 1);
     await tester.tapAt(const Offset(195, 420));
     await settle(tester);
-    expectPage(tester, 2);
+    expectAt(tester, 2);
   });
 
   testWidgets('a tap on the title page also goes forward', (tester) async {
     await openAtPhone(tester);
-    expectPage(tester, 0);
+    expectAt(tester, 0);
     await tester.tapAt(const Offset(195, 300));
     await settle(tester);
-    expectPage(tester, 1);
+    expectAt(tester, 1);
   });
 
   testWidgets('a tap on the spine strip goes back', (tester) async {
     await openAtPhone(tester);
     await tester.tapAt(const Offset(195, 420));
     await settle(tester);
-    expectPage(tester, 1);
+    expectAt(tester, 1);
     await tester.tapAt(const Offset(370, 420));
     await settle(tester);
-    expectPage(tester, 0);
+    expectAt(tester, 0);
   });
 
   testWidgets('a tap on the dark margin still turns the page', (tester) async {
     await openAtPhone(tester);
     await tester.tapAt(const Offset(4, 420));
     await settle(tester);
-    expectPage(tester, 1);
+    expectAt(tester, 1);
   });
 
   testWidgets('a short drag does nothing, a long one turns', (tester) async {
     await openAtPhone(tester);
     await tester.dragFrom(const Offset(150, 420), const Offset(30, 0));
     await settle(tester);
-    expectPage(tester, 0);
+    expectAt(tester, 0);
     await tester.dragFrom(const Offset(100, 420), const Offset(220, 0));
     await settle(tester);
-    expectPage(tester, 1);
+    expectAt(tester, 1);
   });
 
   testWidgets('a drag that starts at the screen edge is left to the browser', (tester) async {
     await openAtPhone(tester);
     await tester.dragFrom(const Offset(6, 420), const Offset(260, 0));
     await settle(tester);
-    expectPage(tester, 0);
+    expectAt(tester, 0);
   });
 }
