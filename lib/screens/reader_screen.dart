@@ -165,8 +165,20 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     _total = math.max(1, pager.estimate);
     if (widget.debugPage != null) {
       _page = widget.debugPage!.clamp(0, _total - 1);
-    } else if (_markSize == key && _markOffset > 0 && pager.pageForOffset(_markOffset) >= 0) {
-      _page = pager.pageForOffset(_markOffset);
+    } else if (_markSize == key && _markOffset > 0) {
+      final hit = pager.pageForOffset(_markOffset);
+      if (hit >= 0) {
+        _page = hit;
+      } else {
+        // The pages set for this box are gone (storage cleared, or a first open
+        // here): set them forward to the bookmark, so he still lands on the
+        // page he left even though it costs the walk.
+        var i = 0;
+        while (i < 200000 && pager.pageAt(i).start < _markOffset) {
+          i++;
+        }
+        _page = i;
+      }
     } else if (_saved > 0) {
       _page = ((_saved * (_total - 1)).round()).clamp(0, _total - 1);
     }
