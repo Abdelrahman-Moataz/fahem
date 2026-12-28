@@ -99,7 +99,9 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.indexOf(scope) !== 0) return;
   const rel = url.pathname.slice(scope.length);
 
-  if (rel.indexOf('books/') === 0 || rel.indexOf('canvaskit/') === 0) {
+  // Book texts are not cached here: they are the big files, the app keeps its
+  // own copy, and holding a 1.4 MB body in the cache made the download fail.
+  if (rel.indexOf('canvaskit/') === 0) {
     event.respondWith(cacheFirst(request, RUNTIME));
     return;
   }
