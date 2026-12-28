@@ -90,6 +90,13 @@ class _ReaderScreenState extends State<ReaderScreen>
   Map<String, List<int>> _startsBySize = {};
   Timer? _startsTimer;
   bool _edgeDrag = false;
+  // Where the finger landed, so a drag is measured from its start even when
+  // the browser sends one big move instead of a trail of small ones.
+  double _dragStartX = 0;
+  Duration? _dragStartTs;
+  Duration _dragLastTs = Duration.zero;
+  // How fast a finger has to be going for a short swipe to count as a flick.
+  static const _flickSpeed = 300.0;
   static const _spreadMin = 600.0;
 
   @override
@@ -108,6 +115,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   }
 
   String _sizeKey(Size box) => '${box.width.round()}x${box.height.round()}';
+
+  /// How far the finger has travelled from where it landed, positive in the
+  /// direction the book reads.
+  double _dragOf(double x) => _rtl ? _dragStartX - x : x - _dragStartX;
 
   /// Keeps the pages already laid out for this box, so the next open does not
   /// set a long book again from its first page.
@@ -388,15 +399,21 @@ class _ReaderScreenState extends State<ReaderScreen>
             // pointer down, before the drag has moved anywhere.
             _edgeDrag = d.globalPosition.dx < 24;
           },
-          onHorizontalDragStart: (_) => setState(() {
+          onHorizontalDragStart: (d) => setState(() {
             _dragging = true;
             _drag = 0;
+            _dragStartX = d.globalPosition.dx;
+            _dragStartTs = d.sourceTimeStamp;
+            _dragLastTs = d.sourceTimeStamp ?? Duration.zero;
             _turn = 0;
           }),
           onHorizontalDragUpdate: (d) {
             setState(() {
-              _drag += _rtl ? -d.delta.dx : d.delta.dx;
-              _drag = _drag.clamp(-paperW, paperW);
+              // Measured from where the finger landed, not added up move by
+              // move: a quick flick sends one or two moves, and adding them up
+              // loses most of the swipe.
+              _dragLastTs = d.sourceTimeStamp ?? _dragLastTs;
+              _drag = _dragOf(d.globalPosition.dx).clamp(-paperW, paperW);
               final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
               final forward = _rtl ? _drag < 0 : _drag > 0;
               final step = _spread ? 2 : 1;
@@ -415,11 +432,36 @@ class _ReaderScreenState extends State<ReaderScreen>
               _to = _turn;
             });
           },
-          onHorizontalDragEnd: (_) {
+          onHorizontalDragEnd: (d) {
+            _drag = _dragOf(d.globalPosition.dx).clamp(-paperW, paperW);
             final p = (_drag.abs() / paperW).clamp(0.0, 1.0);
             final forward = _rtl ? _drag < 0 : _drag > 0;
+            // A flick is short but fast: his hand means it even though the
+            // finger never crossed a quarter of the paper.
+            final speed = _rtl
+                ? -(d.primaryVelocity ?? 0)
+                : (d.primaryVelocity ?? 0);
+            // A short swipe that took under a quarter of a second is a flick
+            // even if the browser reported a slow speed for it.
+            final elapsed =
+                (_dragLastTs - (_dragStartTs ?? _dragLastTs)).inMilliseconds;
+            final quick = p >= 0.06 && elapsed <= 300;
+            final flick = speed.abs() >= _flickSpeed || quick;
             final edge = _edgeDrag;
             final start = _turn;
+            final step = _spread ? 2 : 1;
+            // A drag backwards on the first page has nowhere to go: drop it
+            // rather than let the settle fall forward onto the next page.
+            if (!forward && _page - step < 0) {
+              setState(() {
+                _dragging = false;
+                _drag = 0;
+                _turn = 0;
+                _from = 0;
+                _to = 0;
+              });
+              return;
+            }
             if (edge) {
               setState(() {
                 _dragging = false;
@@ -431,7 +473,7 @@ class _ReaderScreenState extends State<ReaderScreen>
             }
             // A finger that barely moved is a tap that wobbled, not a drag: play
             // the same turn a tap plays instead of dropping it.
-            if (p < 0.02) {
+            if (p < 0.02 && !flick) {
               setState(() {
                 _dragging = false;
                 _drag = 0;
@@ -444,16 +486,21 @@ class _ReaderScreenState extends State<ReaderScreen>
             // settles back where it came from. The animation starts in the same
             // build that drops the drag, so no frame lands on a flat page in
             // between and the leaf picks up exactly where his finger left it.
-            final target = p > 0.25
-                ? (forward ? 1.0 : 0.0)
-                : (forward ? 0.0 : 1.0);
+            final over = flick || p > 0.25;
+            final target = over ? (forward ? 1.0 : 0.0) : (forward ? 0.0 : 1.0);
             final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+            // The settle takes about as long as his hand was moving: a flick
+            // finishes the turn quickly, a slow drag lets it fall into place.
+            final remaining = (target - start).abs();
+            final ms =
+                (remaining * paperW / speed.abs().clamp(500.0, 4000.0) * 1000)
+                    .clamp(calm ? 90.0 : 130.0, calm ? 220.0 : 320.0);
             setState(() {
               _dragging = false;
               _drag = 0;
               _from = start;
               _to = target;
-              _anim.duration = Duration(milliseconds: calm ? 170 : 260);
+              _anim.duration = Duration(milliseconds: ms.round());
               _anim.forward(from: 0);
             });
           },

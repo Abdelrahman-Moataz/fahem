@@ -146,6 +146,45 @@ void main() {
     expectAt(tester, 1);
   });
 
+  testWidgets('a fast flick turns the page though it is short', (tester) async {
+    await openAtPhone(tester);
+    await tester.flingFrom(const Offset(100, 420), const Offset(60, 0), 1800);
+    await settle(tester);
+    expectAt(tester, 1);
+  });
+
+  testWidgets('a slow short drag falls back where it came from', (
+    tester,
+  ) async {
+    await openAtPhone(tester);
+    await tester.timedDragFrom(
+      const Offset(100, 420),
+      const Offset(60, 0),
+      const Duration(seconds: 1),
+    );
+    await settle(tester);
+    expectAt(tester, 0);
+  });
+
+  testWidgets('a fast flick back returns to the page before', (tester) async {
+    await openAtPhone(tester);
+    await tester.tapAt(const Offset(195, 420));
+    await settle(tester);
+    expectAt(tester, 1);
+    await tester.flingFrom(const Offset(300, 420), const Offset(-60, 0), 1800);
+    await settle(tester);
+    expectAt(tester, 0);
+  });
+
+  testWidgets('a drag backwards on the first page does not fall forward', (
+    tester,
+  ) async {
+    await openAtPhone(tester);
+    await tester.flingFrom(const Offset(300, 420), const Offset(-80, 0), 1800);
+    await settle(tester);
+    expectAt(tester, 0);
+  });
+
   testWidgets('a drag that starts at the screen edge is left to the browser', (
     tester,
   ) async {
