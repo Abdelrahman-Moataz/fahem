@@ -118,5 +118,19 @@
   </script>
 
   <script src="flutter_bootstrap.js" async></script>
+
+  <script>
+    // Keep the app on the phone between visits. Flutter's loader registers a
+    // worker of its own when the build has one; only register ours if nothing
+    // is registered at this scope yet.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg && reg.active) return;
+          return navigator.serviceWorker.register('flutter_service_worker.js');
+        }).catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

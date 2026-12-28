@@ -112,8 +112,8 @@ jobs:
           set -euo pipefail
           V="$(echo "${GITHUB_SHA}" | cut -c1-12)"
           sed "s/__FAHEM_VERSION__/${V}/g" web/sw.js > build/web/flutter_service_worker.js
-          grep -q "fahem-shell-${V}" build/web/flutter_service_worker.js
-          grep -q 'serviceWorkerVersion: "' build/web/flutter_bootstrap.js
+          grep -q "const VERSION = '${V}'" build/web/flutter_service_worker.js
+          test "$(grep -c __FAHEM_VERSION__ build/web/flutter_service_worker.js || true)" = "0"
           echo "worker stamped ${V}"
 
       - name: The book files go up with the site
