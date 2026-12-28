@@ -445,7 +445,7 @@ class _ReaderScreenState extends State<ReaderScreen>
             // even if the browser reported a slow speed for it.
             final elapsed =
                 (_dragLastTs - (_dragStartTs ?? _dragLastTs)).inMilliseconds;
-            final quick = p >= 0.06 && elapsed <= 300;
+            final quick = p >= 0.03 && elapsed <= 400;
             final flick = speed.abs() >= _flickSpeed || quick;
             final edge = _edgeDrag;
             final start = _turn;
