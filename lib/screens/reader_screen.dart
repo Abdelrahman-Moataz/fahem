@@ -42,9 +42,14 @@ class _Paper {
 }
 
 class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderStateMixin {
+  // preserve: with "Reduce Motion" on (which iOS Safari reports to Flutter as
+  // disableAnimations) a normal controller collapses the turn to about 5% of
+  // its length, so the page swapped with no animation at all. The turn is the
+  // point of this screen, so it always plays, just shorter when motion is off.
   late final AnimationController _anim = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 340),
+    animationBehavior: AnimationBehavior.preserve,
   );
   late final Animation<double> _ease = CurvedAnimation(
     parent: _anim,
@@ -187,6 +192,9 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
 
   void _go({required bool forward, bool animate = true}) {
     if (_anim.isAnimating) return;
+    // A shorter turn when the phone asks for less motion, never no turn.
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _anim.duration = Duration(milliseconds: calm ? 170 : 340);
     final step = _spread ? 2 : 1;
     final target = forward ? _page + step : _page - step;
     if (target < 0) return;
